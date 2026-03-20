@@ -1,9 +1,8 @@
--- Example to explicitly configure gopls
 return {
   {
     'neovim/nvim-lspconfig',
     config = function()
-      require('lspconfig').gopls.setup {
+      vim.lsp.config('gopls', {
         settings = {
           gopls = {
             analyses = {
@@ -13,7 +12,8 @@ return {
             staticcheck = true,
           },
         },
-      }
+      })
+      vim.lsp.enable('gopls')
     end,
   },
 }
