@@ -19,6 +19,14 @@ return {
         },
         show_close_icon = false,
         separator_style = 'slant',
+        custom_filter = function(buf)
+          if vim.bo[buf].buftype ~= '' then return false end
+          if vim.api.nvim_buf_get_name(buf) == '' and vim.api.nvim_buf_line_count(buf) <= 1 then
+            local lines = vim.api.nvim_buf_get_lines(buf, 0, 1, false)
+            if #lines == 0 or lines[1] == '' then return false end
+          end
+          return true
+        end,
       },
     },
     keys = {
