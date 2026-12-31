@@ -185,6 +185,19 @@ vim.api.nvim_create_autocmd('FileType', {
 --  See `:help hlsearch`
 vim.keymap.set('n', '<Esc>', '<cmd>nohlsearch<CR>')
 
+-- Prefer LSP definitions when available, but keep Vim's built-in `gd` fallback.
+vim.keymap.set('n', 'gd', function()
+  local bufnr = vim.api.nvim_get_current_buf()
+  for _, client in ipairs(vim.lsp.get_clients { bufnr = bufnr }) do
+    if client:supports_method('textDocument/definition', bufnr) then
+      vim.lsp.buf.definition()
+      return
+    end
+  end
+
+  vim.cmd.normal { 'gd', bang = true }
+end, { desc = '[G]oto [D]efinition' })
+
 -- Diagnostic Config & Keymaps
 -- See :help vim.diagnostic.Opts
 vim.diagnostic.config {
@@ -294,11 +307,14 @@ require('lazy').setup({
         topdelete = { text = '‾' }, ---@diagnostic disable-line: missing-fields
         changedelete = { text = '~' }, ---@diagnostic disable-line: missing-fields
       },
+      current_line_blame = true,
+      current_line_blame_opts = { delay = 300, virt_text_pos = 'eol' },
     },
   },
 
   {
     'petertriho/nvim-scrollbar',
+    branch = 'v1',
     opts = {},
     config = function()
       require('scrollbar').setup()
@@ -336,6 +352,10 @@ require('lazy').setup({
       spec = {
         { '<leader>s', group = '[S]earch', mode = { 'n', 'v' } },
         { '<leader>t', group = '[T]oggle' },
+        { '<leader>b', group = '[B]uffer' },
+        { '<leader>d', group = '[D]ebug' },
+        { '<leader>r', group = '[R]un tests' },
+        { '<leader>m', group = '[M]etals (Scala)' },
         { '<leader>h', group = 'Git [H]unk', mode = { 'n', 'v' } }, -- Enable gitsigns recommended keymaps first
         { 'gr', group = 'LSP Actions', mode = { 'n' } },
       },
@@ -705,7 +725,14 @@ require('lazy').setup({
       ---@type table<string, vim.lsp.Config>
       local servers = {
         clangd = {},
-        gopls = {},
+        gopls = {
+          settings = {
+            gopls = {
+              analyses = { unusedparams = true, shadow = true },
+              staticcheck = true,
+            },
+          },
+        },
         pyright = {},
         ts_ls = {},
         html = {},
@@ -759,6 +786,7 @@ require('lazy').setup({
         'black',
         'isort',
         'goimports',
+        'golangci-lint',
       })
 
       require('mason-tool-installer').setup { ensure_installed = ensure_installed }
@@ -994,7 +1022,7 @@ require('lazy').setup({
     branch = 'main',
     -- [[ Configure Treesitter ]] See `:help nvim-treesitter-intro`
     config = function()
-      local parsers = { 'bash', 'c', 'cpp', 'css', 'diff', 'go', 'gomod', 'gosum', 'html', 'javascript', 'json', 'jsonc', 'lua', 'luadoc', 'markdown', 'markdown_inline', 'python', 'query', 'tsx', 'typescript', 'vim', 'vimdoc', 'yaml' }
+      local parsers = { 'bash', 'c', 'cpp', 'css', 'diff', 'go', 'gomod', 'gosum', 'gowork', 'html', 'javascript', 'jsdoc', 'json', 'lua', 'luadoc', 'markdown', 'markdown_inline', 'python', 'query', 'scala', 'tsx', 'typescript', 'vim', 'vimdoc', 'yaml' }
       require('nvim-treesitter').install(parsers)
       vim.api.nvim_create_autocmd('FileType', {
         callback = function(args)
@@ -1029,9 +1057,9 @@ require('lazy').setup({
   --  Here are some example plugins that I've included in the Kickstart repository.
   --  Uncomment any of the lines below to enable them (you will need to restart nvim).
   --
-  -- require 'kickstart.plugins.debug',
+  require 'kickstart.plugins.debug',
   require 'kickstart.plugins.indent_line',
-  -- require 'kickstart.plugins.lint',
+  require 'kickstart.plugins.lint',
   require 'kickstart.plugins.autopairs',
   require 'kickstart.plugins.neo-tree',
   require 'kickstart.plugins.gitsigns',

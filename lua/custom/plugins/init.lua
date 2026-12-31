@@ -34,7 +34,7 @@ return {
       { '<S-l>', '<cmd>BufferLineCycleNext<cr>', desc = 'Next buffer' },
       { '<leader>bp', '<cmd>BufferLineTogglePin<cr>', desc = '[B]uffer [P]in' },
       { '<leader>bx', '<cmd>BufferLineCloseOthers<cr>', desc = '[B]uffer close others' },
-      { '<leader>bd', '<cmd>bdelete<cr>', desc = '[B]uffer [D]elete' },
+      { '<leader>bd', function() require('mini.bufremove').delete() end, desc = '[B]uffer [D]elete' },
     },
   },
 }
